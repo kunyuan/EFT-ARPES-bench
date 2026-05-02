@@ -1,0 +1,103 @@
+# Lithium fluoride — quintessential alkali halide, largest sp gap
+# Wide-gap ionic insulator, NaCl-structure (Fm-3m), F 2p upper valence band,
+# Li 1s + F 2s deep semicore.
+
+[id]
+symbol  = "LiF"
+name    = "lithium fluoride"
+species = ["Li", "F"]
+Z_nuc   = [3, 9]
+Z_val   = [1, 7]
+core    = "Li 1s² + F 1s²"
+valence = "Li 2s + F 2s² 2p⁵"
+
+[structure]
+type           = "rocksalt"   # NaCl, Fm-3m
+a_bohr         = 7.605        # 4.026 Å @ 4 K
+a_angstrom     = 4.026
+positions_frac = [
+    [0.0, 0.0, 0.0],          # Li at (0,0,0)
+    [0.5, 0.5, 0.5],          # F at (1/2,1/2,1/2)
+]
+
+[psp]
+Zion       = [1, 7]            # Li 2s¹ as valence, F 2s²2p⁵
+core_orbs  = ["Li 1s²", "F 1s²"]
+freeze     = "deep core only"
+notes = """
+Both elements use Zion = (Li:1, F:7) — i.e. Li 1s in the core, F 1s in the core.
+GTH PBE PSPs available in DFTK; PseudoPotentialData includes Li and F.
+"""
+
+[expt]
+
+[expt.gap]
+direct_gamma_eV   = 14.20      # well-established Γ → Γ fundamental gap
+direct_only       = true
+exciton_eV        = 12.5       # bound exciton (E_b ≈ 1.7 eV)
+temperature_K     = 0          # ZPR-corrected (Madelung extrapolated)
+ref = """
+Roessler & Walker, JOSA 57, 835 (1967) — first reflectance measurement.
+Standard values: Fuchs et al. PRB 76, 115109 (2007) Table IV (14.20 eV).
+Wing et al. PRM 6, 053802 (2022) Table 1: 14.20 eV with ZPR = 1.15 eV.
+"""
+
+[expt.arpes]
+valence_bandwidth_eV     = 3.5     # F 2p band width
+valence_bandwidth_unc_eV = 0.2
+points_eV                = { F2s = -25.0 }   # F 2s deep semicore (~25 eV below VBM)
+ref = """
+Himpsel, Karlsson, Morar, McLean, Vobornik PRL 68, 3611 (1992) — gold-standard
+ARPES F 2p bandwidth = 3.5 ± 0.2 eV.
+Coulthard & Sham PRB 53, 10296 (1996) — quasiparticle theory matching expt.
+Poole, Szajman, Leckey, Jenkin, Liesegang PRB 12, 5872 (1975) for the alkali-halide
+F 2p VBW systematics. Skone-Govoni-Galli 2014 PRB 89, 195112 cites expt 3.5 eV.
+"""
+
+[ref.lda]
+direct_gap_eV        = 9.0     # LDA Γ→Γ; literature range 8.3–9.3 eV depending on PSP
+PBE_gap_eV           = 9.27    # Skone-Govoni-Galli 2014 PRB 89, 195112 Table V (PBE column)
+LDA_gap_alt_eV       = 8.3     # Wang & Klein PRB 67, 115111 (2003) GW@LDA paper
+valence_bandwidth_eV = 3.4     # PBE F 2p band width (similar to HSE)
+ref = "Skone-Govoni-Galli 2014 PRB 89, 195112; Wang & Klein PRB 67, 115111 (2003); Fuchs et al. PRB 76, 115109 (2007) cites LDA = 9.0 eV"
+
+[ref.hse06]
+direct_gap_eV        = 11.50   # Skone-Govoni-Galli 2014 (HSE06 column, μ = 0.106) — ~2.7 eV short of expt 14.2
+HSE03_direct_eV      = 11.2    # Fuchs et al. 2007 Table IV
+valence_bandwidth_eV = 3.2     # Skone Table VII (slightly under expt 3.5)
+G0W0_HSE_VBW_eV      = 3.50    # Gant-Wing-Neaton 2022 PRM 6, 104606 Table IV
+note = "HSE06 famously fails for LiF: gap is 2.7 eV too small even with 25% short-range exchange. The screening parameter ω = 0.11 bohr⁻¹ kills the long-range exchange that LiF needs."
+ref  = "Skone-Govoni-Galli 2014 PRB 89, 195112; Fuchs et al. PRB 76, 115109 (2007); Gant-Wing-Neaton PRM 6, 104606 (2022)"
+
+[ref.pbe0]
+direct_gap_eV    = 14.7        # Skone Table V (PBE0 column ~14.65; close to expt!)
+G0W0_PBE0_VBW_eV = 3.50        # Gant 2022 Table IV
+note = "PBE0 (full-range 25% exact exchange) lands within 0.5 eV of expt — confirming that LiF needs LONG-range exchange, not just short-range."
+ref  = "Skone-Govoni-Galli 2014 PRB 89, 195112"
+
+[ref.gw]
+direct_gap_eV   = 14.3         # G0W0@LDA from Wang & Klein PRB 67, 115111 (2003)
+direct_gap_GW0_eV  = 14.5      # GW0 (partial sc) from Fuchs 2007 Table IV
+direct_gap_scGW_eV = 15.2      # full self-consistent GW (Fuchs)
+direct_gap_QSGW_eV = 15.9      # QSGW (van Schilfgaarde 2006)
+valence_bandwidth_eV = 3.50    # G0W0@HSE; Gant 2022 Table IV
+ref = """
+Wang & Klein PRB 67, 115111 (2003) for G0W0@LDA (14.3 eV).
+Fuchs et al. PRB 76, 115109 (2007) Table IV for the GW spread (14.1 → 15.2 eV).
+van Schilfgaarde, Kotani, Faleev PRL 96, 226402 (2006) for QSGW (15.9 eV);
+QSGW deliberately overshoots — adding electron-hole vertex brings it back to 14.5.
+"""
+
+[targets]
+gap_tolerance_eV = 0.50
+vbw_tolerance_eV = 0.30
+must_open_gap    = true        # LDA 9 eV → expt 14.2 eV; the largest gap problem in the set
+must_keep_vbw    = true        # F 2p band width 3.5 eV must be reproduced
+notes = """
+LiF is the litmus test for any "hybrid-like" KS scheme.  HSE fails by 2.7 eV;
+PBE0 gets it almost right (14.7 vs 14.2).  If the EFT extension reaches the
+PBE0 result without the 25% empirical mixing it would be a major demonstration
+that the unscreened long-range Coulomb tree-level term encodes the right
+physics.  The 3.5 eV VBW must be preserved (LDA already gets it; the EFT
+shouldn't ruin it).
+"""

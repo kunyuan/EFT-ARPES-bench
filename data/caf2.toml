@@ -1,0 +1,103 @@
+# Calcium fluoride (fluorite) — alkaline-earth halide insulator, fluorite structure
+# Bridges to the existing calcium/ EFT element data (same [Ar] core).
+
+[id]
+symbol  = "CaF2"
+name    = "calcium fluoride"
+species = ["Ca", "F"]
+Z_nuc   = [20, 9]
+Z_val   = [2, 7]
+core    = "Ca [Ar] + F 1s²"
+valence = "Ca 4s² + F 2s² 2p⁵"
+
+[structure]
+type           = "fluorite"     # Fm-3m (no. 225), Ca at 4a, F at 8c
+a_bohr         = 10.323         # 5.463 Å @ 0 K
+a_angstrom     = 5.463
+positions_frac = [
+    [0.0,  0.0,  0.0 ],         # Ca at (0,0,0)
+    [0.25, 0.25, 0.25],         # F  at (1/4,1/4,1/4)
+    [0.75, 0.75, 0.75],         # F  at (3/4,3/4,3/4)
+]
+
+[psp]
+Zion       = [2, 7]              # Ca 4s², F 2s²2p⁵
+core_orbs  = ["Ca [Ar]", "F 1s²"]
+freeze     = "Ca [Ar] (matches calcium/ EFT) and F 1s"
+notes = """
+Ca uses Zion=2 with [Ar] core — same as the existing calcium/ EFT element data,
+so the Ca core form factors carry over directly. F uses Zion=7 (matches LiF setup).
+HGH PSPs needed for Ca; PseudoPotentialData has only some calcium PSPs.
+"""
+
+[expt]
+
+[expt.gap]
+indirect_eV       = 11.8        # W → Γ indirect gap (lowest fundamental gap)
+direct_gamma_eV   = 12.1        # Γ → Γ direct gap
+indirect_kpath    = "W -> Γ"
+exciton_eV        = 11.0        # Γ-exciton (Eb ≈ 1 eV)
+temperature_K     = 0
+ref = """
+Rubloff, PRB 5, 662 (1972) — UV reflectance: direct Γ→Γ gap = 12.1 eV.
+Shi-Kotomin et al. (academia.edu paper / Comput. Mater. Sci. 2005): cites
+direct gap = 12.1 eV, indirect = 11.8 eV.
+Berthol et al. arXiv:1302.2571 confirms indirect 11.8 eV / direct 12.1 eV
+(GW gives 11.8 indirect for CdF2 — sister fluorite — at 7.83 eV).
+"""
+
+[expt.arpes]
+valence_bandwidth_eV     = 3.0   # F 2p band width (Poole 1975 alkaline-earth fluorides)
+valence_bandwidth_unc_eV = 0.3
+points_eV                = { F2s = -25.0, Ca3p = -25.5, Ca3s = -45.0 }
+ref = """
+Poole, Szajman, Leckey, Jenkin, Liesegang PRB 12, 5872 (1975) —
+photoemission of alkaline-earth fluorides, F 2p VBW depends only on
+nearest-neighbour distance. CaF2 F 2p band ≈ 3 eV wide.
+Ca 3p / Ca 3s deeper levels from same paper (semicore on Ca side).
+"""
+
+[ref.lda]
+indirect_gap_eV      = 7.0        # typical LDA value
+LDA_gap_alt_eV       = 8.72       # Shi-Kotomin LDA (different basis)
+PBE_gap_eV           = 8.45       # Shi-Kotomin PBE
+PW_GGA_gap_eV        = 8.51       # Shi-Kotomin PW-GGA
+direct_gap_eV        = 7.5
+valence_bandwidth_eV = 2.8        # PBE F 2p width; Mei 2007 PRB 76, 195127 reports ~2.8 eV
+ref = "Shi-Kotomin 2005 (academia.edu); Mei et al. PRB 76, 195127 (2007) for LDA"
+
+[ref.hse06]
+direct_gap_eV    = 10.4           # estimated; literature has B3PW = 10.96 (Shi)
+B3PW_direct_eV   = 10.96          # Shi-Kotomin (Becke-3-parameter Perdew-Wang)
+note = "Hybrid functional literature for CaF2 is sparse compared to Si/Ge benchmarks. The B3PW value (10.96 eV; Becke-3-parameter, similar 20% HF mixing) is the best literature reference; HSE06 typically gives ~0.5 eV less than B3PW for ionic insulators, hence ~10.4 eV estimate. Hybrid still misses 1.4 eV vs expt 11.8."
+ref  = "Shi-Kotomin Comput. Mater. Sci. (2005) — B3PW for CaF2"
+
+[ref.pbe0]
+direct_gap_eV = 11.0              # estimated by analogy with NaCl/LiF PBE0 trend
+note = "Direct PBE0 calculation for CaF2 not in the standard benchmark sets (Heyd 2005, Marsman 2008). Estimate from PBE+~25% exchange shift."
+ref  = "estimate based on Heyd 2005 / Marsman 2008 trends; not direct measurement"
+
+[ref.gw]
+indirect_gap_eV      = 11.4       # G0W0@LDA expected; literature scarce
+direct_gap_eV        = 11.8
+valence_bandwidth_eV = 3.0
+ref = """
+GW for CaF2 not in the standard benchmark sets. Berthol et al. arXiv:1302.2571
+report scQP-GW for CdF2 (sister fluorite): indirect gap 7.83 eV vs expt 7.8;
+they note CaF2 should give similar accuracy. The CaF2 GW value above is
+estimated from the CdF2 calibration plus the CaF2-CdF2 expt offset.
+"""
+
+[targets]
+gap_tolerance_eV = 0.50
+vbw_tolerance_eV = 0.30
+must_open_gap    = true            # 7-9 eV (LDA) → 11.8 eV (expt) ; large gap problem
+must_keep_vbw    = true            # 3 eV F 2p band must be reproduced
+notes = """
+CaF2 is a unique test case: alkaline-earth fluorite structure (vs. rocksalt for
+LiF/NaCl/MgO), Ca [Ar] core that exactly matches the existing calcium/ element
+EFT data, and substantial gap problem. The fluorite structure (3 atoms per
+primitive cell, F on tetrahedral sites) is a non-trivial geometric test for
+DFTK as well. Hybrid functional literature is THINNER for CaF2 than for the sp
+semiconductors — getting an EFT prediction here would itself add reference value.
+"""

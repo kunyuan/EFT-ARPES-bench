@@ -1,0 +1,69 @@
+# AlAs — III-V zinc-blende, indirect (X) gap
+# Same anion as GaAs, no semicore d issue → cleaner gap-only test.
+
+[id]
+symbol = "AlAs"
+name   = "aluminum arsenide"
+species = ["Al", "As"]
+Z_nuc   = { Al = 13, As = 33 }
+Z_val   = { Al = 3, As = 5 }
+core    = { Al = "[Ne]", As = "[Ar] 3d¹⁰" }
+valence = { Al = "3s² 3p¹", As = "4s² 4p³" }
+
+[structure]
+type   = "zincblende"
+a_bohr = 10.696              # 5.660 Å
+a_ang  = 5.660
+atoms  = ["Al", "As"]
+positions_frac = [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]]
+
+[psp]
+family     = "cp2k.nc.sr.lda.v0_1.largecore.gth"
+identifier = ["Al.gth", "As.gth"]
+zion       = { Al = 3, As = 5 }
+notes      = "Both atoms simple sp valence, no semicore d in valence."
+
+[expt.gap]
+indirect_eV       = 2.229    # Γ15v-X1c excitonic edge at 4 K (Monemar 1973 PRB 8, 5711)
+indirect_kpath    = "Γ → X"
+direct_gamma_eV   = 3.13     # Γ15v-Γ1c excitonic edge at 4 K (Monemar 1973)
+temperature_K     = 4
+# Monemar 1973 reports excitonic-edge values; subtract ~10-20 meV exciton binding to get Eg
+ref               = "Monemar, PRB 8, 5711 (1973); Sturge, Lockwood et al., PRB 5, 2978 (1972) for direct gap; Madelung (2003)"
+
+[expt.arpes]
+valence_bandwidth_eV = 11.9
+valence_bandwidth_unc_eV = 0.5
+points_eV = { "Γ_v1" = -11.9, "X_v1" = -9.0, "L_v1" = -10.0 }
+ref = "Reichardt et al., J. Phys. C 21, 4547 (1988); resonant photoemission"
+
+[ref.lda]
+indirect_gap_eV = 1.35
+direct_gap_eV   = 1.81
+valence_bandwidth_eV = 11.64
+ref = "Aulbur et al., Solid State Phys. 54 (2000)"
+
+[ref.gw]
+indirect_gap_eV = 2.18
+direct_gap_eV   = 2.88
+valence_bandwidth_eV = 11.78
+ref = "Aulbur et al., Solid State Phys. 54 (2000); Shishkin & Kresse, PRB 75, 235102 (2007)"
+
+[ref.hse06]
+indirect_gap_eV = 2.04       # Paier-Marsman 2006 JCP 124, 154709 (HSE06)
+direct_gap_eV   = 2.97       # Paier-Marsman 2006
+G0W0_HSE_VBW_eV = 12.17      # G0W0@HSE; Gant-Wing-Neaton 2022 PRM 6, 104606 Table IV (matches expt 11.9 within 0.3 eV; bare HSE estimated ~12.4)
+ref = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Paier et al., JCP 124, 154709 (2006); Gant et al. PRM 6, 104606 (2022)"
+
+[ref.pbe0]
+indirect_gap_eV = 2.86       # Marsman 2008 — overshoots expt 2.23
+direct_gap_eV   = 3.86
+G0W0_PBE0_VBW_eV = 12.39     # Gant et al. PRM 6, 104606 Table IV
+ref = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Marsman et al., JPCM 20, 064201 (2008); Gant et al. PRM 6, 104606 (2022)"
+
+[targets]
+gap_tolerance_eV  = 0.30
+vbw_tolerance_eV  = 1.0
+must_open_gap     = true
+must_keep_vbw     = true
+notes             = "Indirect-gap counterpart to GaAs; if the EFT extension reproduces both AlAs (indirect X) and GaAs (direct Γ) it is doing more than fitting one number."

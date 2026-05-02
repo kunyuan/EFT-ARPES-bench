@@ -1,0 +1,27 @@
+# Julia
+Manifest.toml
+*.jl.cov
+*.jl.*.cov
+*.jl.mem
+deps/deps.jl
+docs/build/
+docs/site/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# Generated outputs
+results/
+*.jld2
+*.png
+*.pdf
+*.log
+
+# Python venv (in case anyone scripts a comparison)
+__pycache__/
+*.pyc
+.venv/

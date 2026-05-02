@@ -1,0 +1,19 @@
+name = "EFTArpesBench"
+uuid = "438b0b54-54d2-4584-8df4-6feac4b5a72b"
+authors = ["EFT-PSP collaborators"]
+version = "0.1.0"
+
+[deps]
+JLD2 = "033835bb-8acc-5ee8-8aae-3f567f8a3819"
+Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+
+[compat]
+JLD2 = "0.5, 0.6"
+julia = "1.10"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]

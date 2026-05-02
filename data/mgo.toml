@@ -1,0 +1,76 @@
+# MgO — rocksalt, wide-gap ionic insulator
+# Clean test: no d-electron complications, large gap, well-measured ARPES.
+
+[id]
+symbol = "MgO"
+name   = "magnesium oxide"
+species = ["Mg", "O"]
+Z_nuc   = { Mg = 12, O = 8 }
+Z_val   = { Mg = 2, O = 6 }
+core    = { Mg = "[Ne]", O = "[He]" }
+valence = { Mg = "3s²", O = "2s² 2p⁴" }
+
+[structure]
+type   = "rocksalt"
+a_bohr = 7.962               # 4.213 Å
+a_ang  = 4.213
+atoms  = ["Mg", "O"]
+positions_frac = [[0.0, 0.0, 0.0], [0.5, 0.5, 0.5]]
+
+[psp]
+family     = "cp2k.nc.sr.lda.v0_1.largecore.gth"
+identifier = ["Mg.gth", "O.gth"]
+zion       = { Mg = 2, O = 6 }
+notes      = "Both atoms in repo's existing magnesium/ workflow share PSP family."
+
+[expt.gap]
+direct_gamma_eV   = 7.83     # ZPR-corrected; raw expt 7.7-7.8 eV at low T
+indirect_eV       = 7.83     # MgO is direct at Γ
+direct_only       = true
+temperature_K     = 0
+# Ohad et al. 2022 PRM 6, 053802 Table III lists 8.36 eV expt + 0.53 eV ZPR correction → 7.83 eV
+ref               = "Roessler & Walker, Phys. Rev. 159, 733 (1967); Whited & Walker, Phys. Rev. 188, 1380 (1969); Ohad et al. PRM 6, 053802 (2022) Table III"
+
+[expt.arpes]
+# O 2p VBW; Mg 2p semicore at ~ -49 eV not relevant
+# Two literature values:
+#   6.5 eV (XPS, Tjeng et al.)  — Ohad 2022 Table IV cites 6.5 a (XPS), 7 b (XES)
+valence_bandwidth_eV = 6.5
+valence_bandwidth_unc_eV = 0.4
+alt_VBW_XES_eV       = 7.0
+points_eV = { "Γ_v1_O2p" = -6.5, "X_v1" = -3.0, "L_v1" = -4.0, "O2s" = -17.0 }
+ref = "Tjeng et al. summary; Ohad et al. PRM 6, 053802 (2022) Table IV; older refs Schönberger & Aryasetiawan, PRB 52, 8788 (1995)"
+
+[ref.lda]
+# Range across implementations:
+direct_gap_eV       = 4.74   # all-electron LMTO-ASA (Schönberger 1995); also widely cited
+direct_gap_eV_PAW   = 5.20   # PAW with O 2s in valence (Schönberger 2002 PRB 66, 245108)
+valence_bandwidth_eV = 4.55  # Schönberger 1995 LMTO-ASA
+ref = "Schönberger & Aryasetiawan, PRB 52, 8788 (1995); Schönberger et al., PRB 66, 245108 (2002); Shishkin & Kresse, PRB 75, 235102 (2007)"
+
+[ref.gw]
+# Two prominent literature values; both legitimate for different convergence settings:
+direct_gap_eV       = 7.69   # Shishkin & Kresse 2007 (G0W0@PBE, projector-augmented wave)
+direct_gap_eV_alt   = 8.20   # Schönberger et al. 2002 PRB 66, 245108 (G0W0@LDA, all-electron LMTO)
+valence_bandwidth_eV = 5.0
+ref = "Shishkin & Kresse, PRB 75, 235102 (2007); Schönberger, Aryasetiawan, Wernet PRB 66, 245108 (2002); van Schilfgaarde et al. PRL 96, 226402 (2006) for QSGW"
+
+[ref.hse06]
+direct_gap_eV     = 6.51     # cross-checked: matches LKM finding (Apsalzov 2017 Appl. Surf. Sci.) and Paier-Marsman 2006
+HSE03_direct_eV   = 6.22     # Fuchs et al. 2007 Table IV
+valence_bandwidth_eV = 4.9   # bare HSE (Skone-Govoni-Galli 2014 PRB 89, 195112 Table VII; 0.4-1.6 eV short of XPS 5.0-6.5)
+G0W0_HSE_VBW_eV      = 5.18  # G0W0@HSE; Gant-Wing-Neaton 2022 PRM 6, 104606 Table IV (still short of expt 6.5 by ~1.3 eV)
+note = "MgO is the OPPOSITE of the sp semiconductors for VBW: HSE UNDERSHOOTS VBW by ~1.6 eV (vs Si/Ge where it overshoots). This is the anomaly that QSGW/WOT-SRSH also fail to fix and is a discriminating test for the EFT extension."
+ref  = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Paier et al., JCP 124, 154709 (2006); Fuchs et al. PRB 76, 115109 (2007); Skone-Govoni-Galli 2014 PRB 89, 195112; Gant et al. PRM 6, 104606 (2022)"
+
+[ref.pbe0]
+direct_gap_eV = 7.23         # cross-checked: matches LKM finding and Marsman 2008
+G0W0_PBE0_VBW_eV = 5.19      # Gant et al. PRM 6, 104606 Table IV
+ref = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Marsman et al., JPCM 20, 064201 (2008); Gant et al. PRM 6, 104606 (2022)"
+
+[targets]
+gap_tolerance_eV  = 0.50
+vbw_tolerance_eV  = 1.0
+must_open_gap     = true
+must_keep_vbw     = true
+notes             = "Wide-gap ionic insulator — gap correction needed is the largest in the benchmark (≈3 eV). Pure sp valence makes interpretation clean."

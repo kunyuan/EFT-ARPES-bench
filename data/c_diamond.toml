@@ -1,0 +1,79 @@
+# Carbon (Diamond) — wide-gap homopolar limit
+# Pure 2sp³ valence, no semicore complications.
+# Largest valence bandwidth in the benchmark — strong test of band narrowing.
+
+[id]
+symbol = "C"
+name   = "diamond"
+Z_nuc  = 6
+Z_val  = 4
+core   = "[He]"             # 1s² only
+valence = "2s² 2p²"
+
+[structure]
+type   = "diamond"
+a_bohr = 6.741              # 3.567 Å
+a_ang  = 3.567
+atoms  = ["C", "C"]
+positions_frac = [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]]
+
+[psp]
+family     = "cp2k.nc.sr.lda.v0_1.smallcore.gth"
+identifier = "C.gth"
+zion       = 4
+notes      = "1s in core; valence 2s 2p only (Zion=4)"
+
+[expt.gap]
+indirect_eV       = 5.48     # Γ → ~0.76·X (extrapolated to 0 K)
+indirect_kpath    = "Γ → ~0.76·X"
+direct_gamma_eV   = 7.30
+temperature_K     = 0
+# 295 K value: 5.470 ± 0.005 eV (Clark, Dean, Harris 1964 Proc. R. Soc. A 277, 312;
+# DOI 10.1098/rspa.1964.0025); dE_g/dT = -5.4 ± 0.5 × 10⁻⁵ eV/K → 0 K value 5.486 eV.
+ref               = "Clark, Dean & Harris, Proc. R. Soc. A 277, 312 (1964) for 295 K; Madelung (2003); Hybertsen & Louie 1986 PRB 34, 5390 quotes 5.48 eV at 0 K"
+
+[expt.arpes]
+# WARNING: literature has TWO conventions for diamond VBW:
+#   21 ± 1 eV (XPS, total upper VB; Ley/McFeely et al. PRB 9, 5268 (1974); used in
+#              Ohad et al. 2022 PRM 6, 053802 Table IV as benchmark experimental value)
+#   ~23 eV    (Γ→Γ' at the bottom of the s-derived band, theoretical / quoted from
+#              tight-binding; Jiménez et al. PRB 56, 7215 (1997) ARPES dispersion)
+# We default to the XPS convention (21 eV) for benchmark comparison.
+valence_bandwidth_eV = 21.0
+valence_bandwidth_unc_eV = 1.0
+alt_VBW_theory_eV = 23.0
+points_eV = { "Γ_v1_XPS" = -21.0, "X_v1" = -13.0, "L_v1" = -15.2 }
+ref = "McFeely, Kowalczyk, Ley, Cavell, Pollak, Shirley, PRB 9, 5268 (1974); Jiménez et al., PRB 56, 7215 (1997) for ARPES dispersion"
+
+[ref.lda]
+indirect_gap_eV = 4.10
+direct_gap_eV   = 5.55
+valence_bandwidth_eV = 21.40
+ref = "Hybertsen & Louie, PRB 34, 5390 (1986); Aulbur, Jönsson & Wilkins, Solid State Phys. 54 (2000)"
+
+[ref.gw]
+indirect_gap_eV = 5.50       # HL 1986 (vs expt 5.48)
+direct_gap_eV   = 7.50
+valence_bandwidth_eV = 22.88
+ref = "Hybertsen & Louie, PRB 34, 5390 (1986); Ohad et al. PRM 6, 053802 (2022) gives G0W0@PBE0 VBW = 23.04"
+
+[ref.hse06]
+indirect_gap_eV   = 5.42     # Heyd-Peralta-Scuseria-Martin 2005 (HSE06; in good agreement with expt 5.48)
+direct_gap_eV     = 7.04     # Marsman 2008
+HSE03_indirect_eV = 5.08     # Fuchs et al. 2007 Table IV (HSE03)
+valence_bandwidth_eV = 23.6  # bare HSE (Skone-Govoni-Galli 2014 PRB 89, 195112 Table VII; overshoots expt 21 (XPS) by 2.6 eV)
+G0W0_HSE_VBW_eV      = 23.04 # G0W0@HSE; Gant-Wing-Neaton 2022 PRM 6, 104606 Table IV
+ref = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Marsman et al., JPCM 20, 064201 (2008); Fuchs et al., PRB 76, 115109 (2007); Skone-Govoni-Galli 2014 PRB 89, 195112; Gant et al. PRM 6, 104606 (2022)"
+
+[ref.pbe0]
+indirect_gap_eV = 6.66       # Heyd 2005 — overshoots expt 5.48 by ~1.2 eV
+direct_gap_eV   = 8.40       # Marsman 2008
+G0W0_PBE0_VBW_eV = 23.23     # Gant et al. PRM 6, 104606 Table IV
+ref = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Gant et al. PRM 6, 104606 (2022)"
+
+[targets]
+gap_tolerance_eV  = 0.40
+vbw_tolerance_eV  = 1.5
+must_open_gap     = true
+must_keep_vbw     = true
+notes             = "Largest VBW in the set; the EFT bandwidth-narrowing must not eat the ARPES VBW."

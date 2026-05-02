@@ -1,0 +1,92 @@
+# Sodium chloride — second-most-studied alkali halide, mid-gap reference
+# NaCl-structure (Fm-3m) by definition. Cl 3p upper valence band.
+
+[id]
+symbol  = "NaCl"
+name    = "sodium chloride"
+species = ["Na", "Cl"]
+Z_nuc   = [11, 17]
+Z_val   = [1, 7]
+core    = "[Ne] both atoms"
+valence = "Na 3s + Cl 3s² 3p⁵"
+
+[structure]
+type           = "rocksalt"
+a_bohr         = 10.573         # 5.595 Å @ low-T extrapolated to 0 K
+a_angstrom     = 5.595
+positions_frac = [
+    [0.0, 0.0, 0.0],            # Na
+    [0.5, 0.5, 0.5],            # Cl
+]
+
+[psp]
+Zion       = [1, 7]              # Na 3s, Cl 3s²3p⁵
+core_orbs  = ["Na 1s²2s²2p⁶ ([Ne])", "Cl 1s²2s²2p⁶ ([Ne])"]
+freeze     = "[Ne] cores both atoms"
+notes = """
+GTH PBE Zion=1 for Na (matches the existing sodium/ EFT setup).
+GTH PBE Zion=7 for Cl is standard. Both available in PseudoPotentialData.
+"""
+
+[expt]
+
+[expt.gap]
+direct_gamma_eV   = 8.97         # Γ₁₅ → Γ₁ direct gap at 77 K
+direct_only       = true
+exciton_eV        = 7.96         # Γ₁₅(3/2) n=1 exciton
+temperature_K     = 77
+ref = """
+Roessler & Walker, Phys. Rev. 166, 599 (1968) — gold-standard reflectance work
+on cleaved NaCl single crystals: Eg(Γ→Γ) = 8.97 ± 0.07 eV at 77 K.
+Madelung 'Semiconductors' handbook quotes 8.5 eV at 300 K.
+Wing et al. (LKM corpus) and Yang-Pasquarello 2014 cite 8.97 eV.
+"""
+
+[expt.arpes]
+valence_bandwidth_eV     = 3.1   # Cl 3p band width
+valence_bandwidth_unc_eV = 0.3
+points_eV                = { Cl3s = -16.0, Na2p = -27.0 }   # deeper levels
+ref = """
+Pong & Smith, PRB 9, 2674 (1974) — UV photoemission on evaporated alkali-halide
+films: NaCl Cl 3p band width = 3.1 ± 0.3 eV. Companion measurement: LiCl 5.0 ± 0.5 eV,
+KCl 2.3 ± 0.3 eV (alkali-halide systematics).
+"""
+
+[ref.lda]
+direct_gap_eV        = 5.0       # typical PBE/LDA value
+PBE_gap_eV           = 5.20      # Skone-Govoni-Galli 2014 PRB 89, 195112 Table V
+valence_bandwidth_eV = 3.0       # PBE Cl 3p width
+ref = "Skone-Govoni-Galli 2014 PRB 89, 195112; Hybertsen-Louie 1986 PRB 34, 5390"
+
+[ref.hse06]
+direct_gap_eV    = 6.56          # Skone-Govoni-Galli 2014 (HSE06 column) — still ~2.4 eV short
+note = "Like LiF, HSE06 fails for NaCl by ~2.4 eV. The screened hybrid kills the long-range exchange that wide-gap halides need."
+ref  = "Skone-Govoni-Galli 2014 PRB 89, 195112"
+
+[ref.pbe0]
+direct_gap_eV = 8.5              # estimated from Heyd-Peralta-Scuseria-Martin 2005 for alkali halides
+DD_PBEH_eV    = 8.75             # Skone-Govoni-Galli 2014 (DD-PBEH dielectric-dependent variant)
+note = "PBE0 with full-range 25% exchange recovers most of the gap (~8.5 eV vs expt 8.97). The dielectric-dependent DD-PBEH (8.75) is essentially exact."
+ref  = "Heyd-Peralta-Scuseria-Martin JCP 123, 174101 (2005); Skone-Govoni-Galli 2014 PRB 89, 195112"
+
+[ref.gw]
+direct_gap_eV        = 8.7       # G0W0@LDA typical value
+QSGW_direct_gap_eV   = 9.5       # van Schilfgaarde QSGW (overshoots before vertex)
+valence_bandwidth_eV = 3.2       # G0W0 Cl 3p width
+ref = """
+Hybertsen-Louie 1986 PRB 34, 5390 cites NaCl GW gap ≈ 8.5–9 eV.
+Shishkin & Kresse PRB 75, 235102 (2007) reports G0W0@PBE = 8.5 eV.
+van Schilfgaarde-Kotani-Faleev PRL 96, 226402 (2006) for QSGW (9.5 eV).
+"""
+
+[targets]
+gap_tolerance_eV = 0.40
+vbw_tolerance_eV = 0.30
+must_open_gap    = true          # 5 → 9 eV; substantial
+must_keep_vbw    = true
+notes = """
+NaCl is a clean alkali-halide test, easier than LiF: lighter elements, smaller
+gap, no Li-1s issues.  Tests whether the hybrid-form term works for the
+'simple' sodium 3s + chlorine 3p valence chemistry that is also relevant
+to the existing Na element EFT data.
+"""

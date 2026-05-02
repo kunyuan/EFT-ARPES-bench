@@ -1,0 +1,71 @@
+# GaAs — III-V zinc-blende, prototypical direct-gap semiconductor
+# Tests two-species EFT (Ga and As both have nontrivial cores).
+
+[id]
+symbol = "GaAs"
+name   = "gallium arsenide"
+species = ["Ga", "As"]
+Z_nuc   = { Ga = 31, As = 33 }
+Z_val   = { Ga = 13, As = 5 }   # Ga: 3d¹⁰4s²4p¹, As: 4s²4p³ (3d-in-valence)
+core    = { Ga = "[Ar]", As = "[Ar] 3d¹⁰" }
+valence = { Ga = "3d¹⁰ 4s² 4p¹", As = "4s² 4p³" }
+
+[structure]
+type   = "zincblende"
+a_bohr = 10.682             # 5.6533 Å
+a_ang  = 5.6533
+atoms  = ["Ga", "As"]
+positions_frac = [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]]
+
+[psp]
+family     = "dojo.nc.sr.lda.v0_4.standard.upf"
+identifier = ["Ga.upf", "As.upf"]
+zion       = { Ga = 13, As = 5 }
+notes      = "Ga 3d in valence (mandatory for correct gap)."
+
+[expt.gap]
+indirect_eV       = 1.81     # Γ → X (low-T)
+indirect_kpath    = "Γ → X"
+direct_gamma_eV   = 1.519    # E0 (low-T); precise: 1.5202 ± 0.3 meV
+temperature_K     = 0
+ref               = "Sell, Phys. Rev. 174, 898 (1968) gives 1.5202 ± 0.3 meV for direct gap; Madelung (2003); Sturge, Phys. Rev. 127, 768 (1962)"
+
+[expt.arpes]
+valence_bandwidth_eV = 13.1
+valence_bandwidth_unc_eV = 0.4
+# Upper valence band only (As 4p-derived); Ga 3d sits ~ -19 eV (semicore).
+points_eV = { "Γ_v1" = -13.1, "X_v1" = -10.4, "L_v1" = -11.4, "Ga3d" = -18.9 }
+ref = "Chiang et al., PRB 21, 3513 (1980); Ley et al., PRB 9, 600 (1974)"
+
+[ref.lda]
+direct_gap_eV   = 0.45      # with 3d in valence; ~-0.3 if 3d in core
+indirect_gap_eV = 1.30
+valence_bandwidth_eV = 12.81
+ref = "Aulbur, Jönsson & Wilkins, Solid State Phys. 54 (2000)"
+
+[ref.gw]
+direct_gap_eV   = 1.58
+indirect_gap_eV = 1.85
+valence_bandwidth_eV = 12.79
+ref = "Hybertsen & Louie, PRB 34, 5390 (1986); Shishkin & Kresse, PRB 75, 235102 (2007)"
+
+[ref.hse06]
+direct_gap_eV   = 1.21       # Heyd-Peralta-Scuseria-Martin 2005 (HSE06); Paier 2006 JCP 124 154709 = 1.21
+indirect_gap_eV = 1.78       # X point HSE
+HSE03_direct_eV = 1.12       # Fuchs et al. 2007 Table IV
+G0W0_HSE_VBW_eV = 13.26      # G0W0@HSE; Gant-Wing-Neaton 2022 PRM 6, 104606 Table IV (bare HSE estimated ~14 eV — also overshoots expt 13.1)
+note = "HSE underestimates gap due to incomplete treatment of Ga 3d shallow semicore. G0W0@HSE VBW already overshoots ARPES expt by ~0.2 eV; bare HSE worse."
+ref  = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Paier et al., JCP 124, 154709 (2006); Fuchs et al., PRB 76, 115109 (2007); Gant et al. PRM 6, 104606 (2022)"
+
+[ref.pbe0]
+direct_gap_eV   = 2.01       # Heyd 2005 — overshoots expt 1.52 by 0.5 eV
+indirect_gap_eV = 2.56
+G0W0_PBE0_VBW_eV = 13.45     # Gant et al. PRM 6, 104606 Table IV
+ref = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Paier et al., JCP 124, 154709 (2006); Gant et al. PRM 6, 104606 (2022)"
+
+[targets]
+gap_tolerance_eV  = 0.30
+vbw_tolerance_eV  = 1.0
+must_open_gap     = true
+must_keep_vbw     = true
+notes             = "Two-atom test. Ga 3d at -19 eV is a low-lying semicore channel: a clean test of whether the EFT correctly handles d-electron form factors."

@@ -1,0 +1,105 @@
+# Solid argon — fcc rare-gas crystal, ultimate XC test
+# No covalent bonding, no Madelung, only van-der-Waals + correlation.
+# Pure stress test for any electronic-structure method.
+
+[id]
+symbol  = "Ar"
+name    = "argon (fcc solid)"
+species = ["Ar"]
+Z_nuc   = 18
+Z_val   = 8
+core    = "[Ne]"
+valence = "3s² 3p⁶"
+
+[structure]
+type           = "fcc"          # face-centered cubic atomic crystal
+a_bohr         = 10.036         # 5.311 Å @ 4.2 K (Peterson 1966)
+a_angstrom     = 5.311
+positions_frac = [
+    [0.0, 0.0, 0.0],            # single atom in primitive cell
+]
+
+[psp]
+Zion       = [8]                 # Ar 3s²3p⁶ as valence
+core_orbs  = ["[Ne] (1s²2s²2p⁶)"]
+freeze     = "[Ne] core"
+notes = """
+Standard PSP choice for noble-gas crystals; Zion=8 freezes 1s²2s²2p⁶.
+GTH PBE Ar PSP available in DFTK / PseudoPotentialData. The interesting
+test is whether Zion=8 [Ne] core gives the same EFT contribution as Na's
+Zion=1 [Ne] core for the n=2 channel — universality check.
+"""
+
+[expt]
+
+[expt.gap]
+direct_gamma_eV   = 14.20       # well-established by combined synchrotron + dye-laser
+direct_only       = true
+exciton_eV        = 12.06       # Wannier exciton series Γ(3/2), n=1 (Eb ≈ 2.1 eV — large!)
+temperature_K     = 4
+ref = """
+Bernstorff & Saile, Optics Communications 58, 181 (1986) — synchrotron-radiation
+combined with dye-laser; gold-standard band gap = 14.20 eV. Confirmed by
+Wannier exciton series extrapolation (Saile 1976; Schwentner 1985 review).
+Fuchs et al. PRB 76, 115109 (2007) Table IV cites 14.20 eV.
+"""
+
+[expt.arpes]
+valence_bandwidth_eV     = 1.7   # Ar 3p band width (very narrow!)
+valence_bandwidth_unc_eV = 0.2
+points_eV                = { Ar3s = -13.0 }   # Ar 3s lower valence band
+ref = """
+Schwentner, Skibowski, Steinmann PRB 12, 2049 (1975); Schwentner et al. 1985 review.
+Outer-valence Ar 3p bandwidth ≈ 1.7 eV in solid Ar (Foerstel dissertation Sec. 2.3
+cites this value from Schwentner). Significant exciton/polaron contributions
+make extraction non-trivial; consider 1.7 ± 0.2 eV as the modern consensus.
+"""
+
+[ref.lda]
+direct_gap_eV        = 8.7        # LDA undershoots by ~5.5 eV
+PBE_gap_eV           = 8.70       # Skone-Govoni-Galli 2014 Table V (PBE column)
+LDA_gap_alt_eV       = 8.77       # Lange et al. arXiv:2007.03148 (DFT-PBE 6×6×6)
+valence_bandwidth_eV = 1.6        # PBE 3p band (slightly narrower than HSE/expt)
+ref = "Skone-Govoni-Galli 2014 PRB 89, 195112; Lange et al. arXiv:2007.03148 (2020)"
+
+[ref.hse06]
+direct_gap_eV   = 10.36           # Skone Table V (HSE06) — 4 eV short of expt 14.2!
+HSE03_gap_eV    = 10.1            # Fuchs Table IV (HSE03)
+note = "Largest HSE06 failure on this benchmark — Ar gap underestimated by 3.8 eV. The screened hybrid is fundamentally inadequate for systems where long-range correlation dominates."
+ref  = "Skone-Govoni-Galli 2014 PRB 89, 195112; Fuchs et al. PRB 76, 115109 (2007) Table IV"
+
+[ref.pbe0]
+direct_gap_eV     = 13.5          # PBE0 with 25% full-range exchange — most of the gap
+DD_PBEH_gap_eV    = 14.31         # Skone Table V dielectric-dependent variant
+note = "PBE0 (long-range exchange) brings Ar within 0.7 eV of expt; DD-PBEH (ε∞^-1 mixing) is essentially exact at 14.31 eV. Demonstrates that wide-gap rare-gas crystals require LONG-range exact exchange, not just short-range."
+ref  = "Skone-Govoni-Galli 2014 PRB 89, 195112"
+
+[ref.gw]
+direct_gap_eV        = 13.7       # G0W0@LDA from Fuchs 2007 Table IV
+direct_gap_GW0_eV    = 14.1       # GW0 partial sc; Fuchs
+direct_gap_scGW_eV   = 14.7       # full sc GW; Fuchs
+G0W0_extrap_gap_eV   = 13.24      # Lange 2020 G0W0@PBE k-extrapolated
+valence_bandwidth_eV = 1.7
+ref = """
+Fuchs et al. PRB 76, 115109 (2007) Table IV: G0W0=13.7, GW0=14.1, scGW=14.7
+(vs expt 14.2). Lange et al. arXiv:2007.03148 (2020) periodic G0W0@PBE-AC = 13.24 eV
+(extrapolated to k → ∞), confirming the Fuchs result.
+"""
+
+[targets]
+gap_tolerance_eV = 0.50
+vbw_tolerance_eV = 0.20
+must_open_gap    = true            # 8.7 → 14.2 eV: 5.5 eV gap problem (largest in benchmark)
+must_keep_vbw    = true            # 1.7 eV — narrowest band in benchmark, sensitive
+notes = """
+ULTIMATE STRESS TEST. Solid Ar has no covalent bonding, no Madelung potential,
+no charge transfer — only van-der-Waals geometry held together by correlation.
+The gap problem is the largest in the benchmark (5.5 eV); the band is the
+narrowest (1.7 eV). HSE06 fails by 3.8 eV here, the worst error in the entire
+benchmark. PBE0 and DD-PBEH succeed because they include long-range exchange.
+
+This is the cleanest test of whether the EFT extension's "unscreened
+long-range Coulomb tree-level term" works as claimed — there's nothing else
+to confuse the picture. If the EFT reproduces the PBE0 / DD-PBEH success on
+Ar, that is essentially proof of the mechanism.
+"""

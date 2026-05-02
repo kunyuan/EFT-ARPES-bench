@@ -1,0 +1,77 @@
+# Germanium (Ge) — diamond-cubic, "LDA semimetal" stress test
+# LDA closes the gap entirely → critical test of the EFT gap-opening claim.
+
+[id]
+symbol = "Ge"
+name   = "germanium"
+Z_nuc  = 32
+Z_val  = 4                  # 4s² 4p² as valence
+core   = "[Ar] 3d¹⁰"        # NB: 3d-in-core vs 3d-in-valence is a known issue
+valence = "4s² 4p²"
+
+[structure]
+type   = "diamond"
+a_bohr = 10.687             # 5.658 Å
+a_ang  = 5.658
+atoms  = ["Ge", "Ge"]
+positions_frac = [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]]
+
+[psp]
+# GTH PBE largecore Zion=4 (3d in core) — caution: with d-in-core LDA gap
+# is wrong even more dramatically. PseudoDojo SR PBE has 3d in valence.
+family     = "cp2k.nc.sr.lda.v0_1.largecore.gth"
+identifier = "Ge.gth"
+zion       = 4
+notes      = "Zion=4 puts 3d in core. For Zion=14 (3d in valence) use dojo PBE."
+
+[expt.gap]
+indirect_eV       = 0.744    # at L (low-T)
+indirect_kpath    = "Γ → L"
+direct_gamma_eV   = 0.898    # E0 at Γ (low-T, ZPR-corrected)
+temperature_K     = 0
+ref               = "Madelung, Semiconductors: Data Handbook (2003); Hybertsen & Louie 1986 PRB 34, 5390 quotes 0.744 eV expt"
+
+[expt.arpes]
+valence_bandwidth_eV = 12.6
+valence_bandwidth_unc_eV = 0.4
+# Wachs 1985 measured Γ→Λ→L dispersion; XPS-derived VBW from Ley 1974 & Ohad 2022 Table IV.
+points_eV = { "Γ_v1" = -12.6, "X_v1" = -8.9, "L_v1" = -10.6 }
+ref = "Ortega & Himpsel, PRB 47, 2130 (1993); Wachs et al., PRB 32, 2326 (1985); XPS VBW from Ley et al. PRB 9, 600 (1974)"
+
+[ref.lda]
+# Convention-dependent: scalar-relativistic LDA is semimetallic, fully-relativistic LDA opens a small gap
+indirect_gap_eV_SR = -0.05   # scalar-relativistic LDA (the famous "metallization" of Bachelet & Christensen 1985 PRB 31, 879)
+indirect_gap_eV_FR = 0.13    # fully-relativistic LDA with 3d in valence (BerkeleyGW 2022, arXiv 2206.00808)
+indirect_gap_eV    = -0.05   # default for table (SR convention, matches Hybertsen-Louie 1986 baseline)
+direct_gap_eV   = -0.20      # SR-LDA at Γ; FR-LDA gives ~+0.05
+valence_bandwidth_eV = 12.84
+ref = "Bachelet & Christensen, PRB 31, 879 (1985) for SR-LDA semimetal; Wing et al., arXiv:2206.00808 (BerkeleyGW 2022) for FR-LDA = 0.13 eV"
+
+[ref.gw]
+indirect_gap_eV = 0.75       # HL 1986 (with relativistic effects)
+direct_gap_eV   = 0.95       # HL 1986
+valence_bandwidth_eV = 12.86
+ref = "Hybertsen & Louie, PRB 34, 5390 (1986); FR-GW = 0.74 eV in Wing et al. arXiv:2206.00808 (2022)"
+
+[ref.hse06]
+# HSE06 famously RECOVERS Ge as a semiconductor (vs LDA semimetal)
+indirect_gap_eV   = 0.56     # Heyd-Peralta-Scuseria-Martin 2005 JCP 123, 174101 (HSE06)
+direct_gap_eV     = 0.74     # Marsman 2008 JPCM 20, 064201
+HSE03_indirect_eV = 0.54     # Fuchs et al. 2007 Table IV
+valence_bandwidth_eV = 14.1  # bare HSE (Skone-Govoni-Galli 2014 PRB 89, 195112 Table VII; OVERSHOOTS expt 12.6 by 1.5 eV)
+G0W0_HSE_VBW_eV      = 13.30 # G0W0@HSE; Gant-Wing-Neaton 2022 PRM 6, 104606 Table IV (still overshoots expt by ~0.7 eV)
+note = "HSE06 fixes the LDA semimetallic problem AND opens the gap, but blows up VBW by 1.5 eV. Ge tests both gap-opening AND VBW preservation in one shot."
+ref  = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Fuchs et al., PRB 76, 115109 (2007); Skone-Govoni-Galli 2014 PRB 89, 195112; Gant et al. PRM 6, 104606 (2022)"
+
+[ref.pbe0]
+indirect_gap_eV = 1.45       # Heyd 2005 — overshoots expt 0.74
+direct_gap_eV   = 1.55       # Marsman 2008
+G0W0_PBE0_VBW_eV = 13.52     # G0W0@PBE0; Gant-Wing-Neaton 2022 PRM 6, 104606 Table IV
+ref = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Paier et al. 2006 JCP 124, 154709; Gant et al. PRM 6, 104606 (2022)"
+
+[targets]
+gap_tolerance_eV  = 0.30
+vbw_tolerance_eV  = 1.0
+must_open_gap     = true
+must_keep_vbw     = true
+notes             = "Hardest test: LDA gives no gap at all. Any first-principles theory that can produce Eg ≈ 0.7 eV here is doing real work."

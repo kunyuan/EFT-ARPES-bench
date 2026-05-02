@@ -1,0 +1,91 @@
+# Lithium chloride — completes the LiF-NaCl-LiCl alkali-halide triad
+# Useful for cross-comparison: vary cation (Li vs Na) for fixed anion (Cl).
+
+[id]
+symbol  = "LiCl"
+name    = "lithium chloride"
+species = ["Li", "Cl"]
+Z_nuc   = [3, 17]
+Z_val   = [1, 7]
+core    = "Li 1s² + Cl [Ne]"
+valence = "Li 2s + Cl 3s² 3p⁵"
+
+[structure]
+type           = "rocksalt"
+a_bohr         = 9.649          # 5.106 Å @ low-T
+a_angstrom     = 5.106
+positions_frac = [
+    [0.0, 0.0, 0.0],            # Li
+    [0.5, 0.5, 0.5],            # Cl
+]
+
+[psp]
+Zion       = [1, 7]
+core_orbs  = ["Li 1s²", "Cl [Ne]"]
+freeze     = "Li 1s and Cl [Ne]"
+notes = """
+Same Zion choice as the existing lithium/ EFT (Li Zion=1) and matches NaCl/LiF.
+"""
+
+[expt]
+
+[expt.gap]
+direct_gamma_eV   = 9.4         # well-established direct gap
+direct_only       = true
+exciton_eV        = 8.66        # n=1 exciton (Eb ~0.7 eV)
+temperature_K     = 0
+ref = """
+Several optical/photoemission measurements: 9.4 eV cited by Pong-Smith 1974
+PRB 9, 2674 and Yang-Pasquarello 2014 PRB 89, 195112; LKM
+gcn_fb24b4521d464158 confirms 9.4 eV from optical-spectroscopic literature.
+Older value 9.33 eV (Roberts & Walker 1968 JOSA) for the Wannier exciton series.
+"""
+
+[expt.arpes]
+valence_bandwidth_eV     = 4.0   # Cl 3p band width
+valence_bandwidth_unc_eV = 0.2
+points_eV                = { Cl3s = -16.5 }
+ref = """
+LKM gcn_a3cf60c783f54579 (GW review): cited expt Cl 3p VBW = 4.0 ± 0.2 eV.
+Pong & Smith PRB 9, 2674 (1974) reported 5.0 ± 0.5 eV which includes the
+broader Cl 3p complex; the modern 4.0 ± 0.2 (high-resolution ARPES) is more
+accurate. We adopt 4.0 ± 0.2 here; the 5.0 figure is recorded as `pong_VBW_eV`
+for reference.
+"""
+pong_VBW_eV = 5.0
+
+[ref.lda]
+direct_gap_eV        = 6.0       # LDA undershoot
+PBE_gap_eV           = 6.41      # Skone-Govoni-Galli 2014 Table V
+valence_bandwidth_eV = 3.5       # PBE Cl 3p width (slightly narrower than expt 4.0)
+ref = "Skone-Govoni-Galli 2014 PRB 89, 195112"
+
+[ref.hse06]
+direct_gap_eV    = 7.80          # Skone Table V (HSE06 column) — ~1.6 eV short of expt 9.4
+note = "HSE06 underestimates by ~1.6 eV (smaller error than LiF/NaCl, but still substantial)."
+ref  = "Skone-Govoni-Galli 2014 PRB 89, 195112"
+
+[ref.pbe0]
+direct_gap_eV    = 9.0           # estimated from Heyd 2005 for alkali halides
+DD_PBEH_eV       = 9.49          # Skone Table V
+note = "PBE0 lands within 0.4 eV of expt; DD-PBEH is essentially exact."
+ref  = "Heyd-Peralta-Scuseria-Martin JCP 123, 174101 (2005); Skone-Govoni-Galli 2014 PRB 89, 195112"
+
+[ref.gw]
+direct_gap_eV        = 9.1       # G0W0; LKM gcn_a3cf60c783f54579 (Hybertsen-Louie style review)
+valence_bandwidth_eV = 3.8       # GW Cl 3p width (LKM source)
+ref = """
+LKM gcn_a3cf60c783f54579: 'GW approach using norm-conserving pseudopotentials and a plane-wave basis',
+Eg = 9.1 eV, W_3p = 3.8 eV, Cl 3p–3s separation = 11.6 eV — all in good agreement with expt.
+"""
+
+[targets]
+gap_tolerance_eV = 0.40
+vbw_tolerance_eV = 0.30
+must_open_gap    = true
+must_keep_vbw    = true
+notes = """
+LiCl is the 'easier sibling' of LiF: same Li 1s core (matches existing Li EFT data)
+but Cl 3p valence instead of F 2p, and a smaller gap (9.4 vs 14.2 eV). Crucial
+cross-check: same EFT framework should describe both alkali fluorides AND chlorides.
+"""

@@ -1,0 +1,105 @@
+# Silicon (Si) — diamond-cubic semiconductor
+# Benchmark target for EFT extension to semiconductors.
+
+[id]
+symbol = "Si"
+name   = "silicon"
+Z_nuc  = 14
+Z_val  = 4
+core   = "[Ne]"           # 1s² 2s² 2p⁶
+valence = "3s² 3p²"
+
+[structure]
+type   = "diamond"          # FCC primitive + 2-atom basis
+a_bohr = 10.263             # 5.431 Å
+a_ang  = 5.431
+atoms  = ["Si", "Si"]
+positions_frac = [[0.0, 0.0, 0.0], [0.25, 0.25, 0.25]]
+
+[psp]
+# Existing run_ks.jl uses GTH LDA largecore; same identifier reused here.
+family     = "cp2k.nc.sr.lda.v0_1.largecore.gth"
+identifier = "Si.gth"
+zion       = 4
+notes      = "Largecore [Ne], same as silicon/run_ks.jl"
+
+# ───────────────────────────────────────────────────────────────────────
+# Experimental targets
+# ───────────────────────────────────────────────────────────────────────
+[expt.gap]
+indirect_eV       = 1.17     # Γ → ~0.85 X (low-T, 0 K extrapolated)
+indirect_kpath    = "Γ → ~0.85·X"
+direct_gamma_eV   = 3.40     # Γ_v → Γ_c (E0 transition)
+temperature_K     = 0
+ref               = "Madelung, Semiconductors: Data Handbook (2003); Hybertsen & Louie 1986 PRB 34 5390 quotes 1.17 eV expt"
+
+[expt.arpes]
+# Convention: total upper-valence bandwidth Γ_v(top) → Γ_v(bottom of valence)
+# Two literature values converge:
+#   12.5 ± 0.6 eV (Grobman & Eastman 1972 PRL 29, 1508 — XPS, the classic value
+#                  recurring in Aulbur 2000 and Ohad 2022 benchmark tables)
+#   11.85 ± 0.2 eV (Bowles et al. 2004 cond-mat/0401133 — high-resolution EMS,
+#                   modern direct measurement; LMTO theory: 11.93 eV)
+# Si 2p reference cross-check: 12.1 ± 0.2 eV (Bowles et al. 2004)
+# Wachs 1985 PRB 32, 2326 measured the Γ→X dispersion only, not the integrated VBW.
+valence_bandwidth_eV = 12.5
+valence_bandwidth_unc_eV = 0.6
+modern_VBW_eV     = 11.85   # for record (Bowles et al. 2004 EMS direct)
+modern_VBW_unc_eV = 0.2
+points_eV = { "Γ_v1" = -12.5, "X_v1" = -7.7, "L_v1" = -9.3 }
+ref = "Grobman & Eastman, PRL 29, 1508 (1972); Bowles et al. cond-mat/0401133 (2004); Ortega & Himpsel, PRB 47, 2130 (1993) for dispersion"
+
+# ───────────────────────────────────────────────────────────────────────
+# Reference theoretical values (for comparison, not targets)
+# ───────────────────────────────────────────────────────────────────────
+[ref.lda]
+# What LDA gets wrong — the "gap problem" baseline
+indirect_gap_eV = 0.50
+direct_gap_eV   = 2.55
+valence_bandwidth_eV = 11.97   # LDA narrows the VBW too
+ref = "Hybertsen & Louie, PRB 34, 5390 (1986); Aulbur, Jönsson & Wilkins, Solid State Phys. 54 (2000)"
+
+[ref.gw]
+# State-of-the-art G0W0 (the standard the EFT must match or beat)
+indirect_gap_eV = 1.29           # HL 1986 (vs expt 1.17)
+direct_gap_eV   = 3.35           # HL 1986
+valence_bandwidth_eV = 12.04     # G0W0@PBE0; Ohad et al. 2022 PRM 6, 053802 Table IV
+ref = "Hybertsen & Louie, PRB 34, 5390 (1986); Ohad et al., Phys. Rev. Mater. 6, 053802 (2022)"
+
+[ref.hse06]
+# Screened hybrid (Heyd-Scuseria-Ernzerhof, ω=0.11 bohr⁻¹, 25% short-range exact exchange)
+indirect_gap_eV    = 1.16        # Heyd-Peralta-Scuseria-Martin 2005 JCP 123, 174101 (HSE06)
+direct_gap_eV      = 3.32        # Marsman et al. 2008 JPCM 20, 064201
+HSE03_indirect_eV  = 1.04        # older variant, Fuchs et al. 2007 cond-mat/0604447 Table IV
+valence_bandwidth_eV = 13.3      # bare HSE (Yang-Wing-Pasquarello 2014 PRB 89, 195112 Table VII; OVERSHOOTS expt 12.5 by 0.8 eV)
+G0W0_HSE_VBW_eV      = 12.10     # G0W0@HSE narrows it back to expt; Gant-Wing-Neaton 2022 PRM 6, 104606 Table IV
+note = "HSE06 OPENS the gap correctly but stretches VBW by ~0.8 eV — opposite to what the dynamical core-screening EFT does (which narrows VBW)."
+ref  = "Heyd, Peralta, Scuseria, Martin, JCP 123, 174101 (2005); Marsman, Paier, Stroppa, Kresse, JPCM 20, 064201 (2008); Fuchs et al., PRB 76, 115109 (2007); Skone-Govoni-Galli 2014 PRB 89, 195112; Gant et al. PRM 6, 104606 (2022)"
+
+[ref.pbe0]
+# Global hybrid (Adamo-Barone, 25% full-range exact exchange)
+indirect_gap_eV = 1.97           # Heyd 2005; Marsman 2008 (significant overestimate vs expt 1.17)
+direct_gap_eV   = 3.96           # Marsman 2008
+G0W0_PBE0_VBW_eV = 12.32         # Gant-Wing-Neaton 2022 PRM 6, 104606 Table IV (G0W0@PBE0; bare PBE0 is ~0.5 eV larger)
+ref = "Heyd, Peralta, Scuseria, Martin, JCP 123, 174101 (2005); Paier et al., JCP 124, 154709 (2006); Gant et al. PRM 6, 104606 (2022)"
+
+# ───────────────────────────────────────────────────────────────────────
+# What the existing repo already produces (for cross-check)
+# ───────────────────────────────────────────────────────────────────────
+[ref.eft_repo]
+# From silicon/si_summary.txt (current frozen-core EFT QP)
+indirect_gap_eV = 0.49
+direct_gap_eV   = 2.55
+# Lowest band (n=1) spread; NOT total VBW (which the existing script doesn't compute).
+lowest_band_bw_eV = 4.15
+delta_K0          = 0.0206
+note = "Current EFT-QP narrows everything; gap shifts only -0.002 eV. The extension must add a separate gap-opening mechanism."
+
+# ───────────────────────────────────────────────────────────────────────
+# Tolerances for the harness validator
+# ───────────────────────────────────────────────────────────────────────
+[targets]
+gap_tolerance_eV  = 0.30      # within 0.30 eV of expt counts as "passing"
+vbw_tolerance_eV  = 1.0       # ARPES VBW within 1 eV
+must_open_gap     = true      # required for "semiconductor" success
+must_keep_vbw     = true      # must not destroy bandwidth agreement

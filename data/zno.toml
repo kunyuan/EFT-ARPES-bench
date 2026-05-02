@@ -1,0 +1,90 @@
+# ZnO — wurtzite, the famous "GW failure" benchmark
+# LDA gap ~0.7 eV vs expt 3.44 eV; even G0W0 falls short (~2.4 eV).
+# Strongest test in the benchmark — if EFT can reach ~3 eV here, the gap claim is real.
+
+[id]
+symbol = "ZnO"
+name   = "zinc oxide"
+species = ["Zn", "O"]
+Z_nuc   = { Zn = 30, O = 8 }
+Z_val   = { Zn = 12, O = 6 }
+core    = { Zn = "[Ar]", O = "[He]" }
+valence = { Zn = "3d¹⁰ 4s²", O = "2s² 2p⁴" }
+
+[structure]
+type   = "wurtzite"
+a_bohr = 6.142               # 3.250 Å
+c_bohr = 9.840               # 5.207 Å
+a_ang  = 3.250
+c_ang  = 5.207
+u      = 0.382
+atoms  = ["Zn", "O", "Zn", "O"]
+# Wyckoff 2b in P6_3mc; 1/3 ≈ 0.333333, 2/3 ≈ 0.666667
+positions_frac = [
+    [0.333333, 0.666667, 0.0],
+    [0.333333, 0.666667, 0.382],
+    [0.666667, 0.333333, 0.5],
+    [0.666667, 0.333333, 0.882],
+]
+
+[psp]
+family     = "dojo.nc.sr.lda.v0_4.standard.upf"
+identifier = ["Zn.upf", "O.upf"]
+zion       = { Zn = 12, O = 6 }
+notes      = "Zn 3d in valence is mandatory; ZnO is the canonical d-state pathology."
+
+[expt.gap]
+direct_gamma_eV   = 3.44     # excitonic-corrected (often 3.437 eV at 6 K)
+indirect_eV       = 3.44     # ZnO is direct
+direct_only       = true
+temperature_K     = 4
+# Klingshirn handbook (Wiley-VCH) Table 1.3 quotes Eg = 3.4 eV (rounded)
+ref               = "Reynolds, Look, Jogai, Litton, Cantwell, Harsch, PRB 60, 2340 (1999); Madelung (2003); Klingshirn et al., 'Zinc Oxide' (Wiley-VCH 2010) Table 1.3"
+
+[expt.arpes]
+# Upper VBW: O 2p complex, excluding Zn 3d which sits as a separate band 7.5-8.8 eV below VBM
+# Wp = 5.3 eV in Klingshirn 2010 handbook; consensus across UPS/XPS/ARPES.
+valence_bandwidth_eV = 5.3
+valence_bandwidth_unc_eV = 0.4
+# Zn 3d position varies by technique:
+#   -7.5 eV (UPS, Powell-Eastman 1972 PRB 6, 3056; Zwicker & Jacobi ARPES)
+#   -7.8 eV (handbook consensus, Klingshirn 2010 Table 1.3)
+#   -8.5 eV (XPS, Vesely et al. 1975)
+#   -8.81 eV (XPS, Ley et al. 1974 PRB 9, 600)
+points_eV = { "Γ_v1_O2p" = -5.3, "Zn3d" = -7.8, "O2s" = -18.0 }
+ref = "Powell & Eastman, PRB 6, 3056 (1972); Girard et al., Surf. Sci. 373, 409 (1997) ARPES; Klingshirn et al., 'Zinc Oxide' (Wiley-VCH 2010) Table 1.3"
+
+[ref.lda]
+# Wide spread in literature depending on PSP construction and basis:
+direct_gap_eV       = 0.73   # Usuda 2002 (PAW with Zn 3d in valence — common reference)
+direct_gap_eV_min   = 0.23   # Klingshirn 2010 LDA-PP (different convention)
+direct_gap_eV_max   = 0.85   # plain LDA without SIC, various PSPs
+valence_bandwidth_eV = 5.1   # LDA-PP (Klingshirn 2010 Table 1.3)
+zn3d_position_eV = -5.1      # LDA puts Zn 3d too shallow vs expt -7.5 to -8.8
+ref = "Usuda et al., PRB 66, 125101 (2002); Klingshirn et al., 'Zinc Oxide' (Wiley-VCH 2010) Table 1.3 gives LDA-PP gap = 0.23, Wp = 3.99; Shih et al., PRL 105, 146401 (2010)"
+
+[ref.gw]
+direct_gap_eV   = 2.44       # G0W0@LDA — famously short of expt 3.44
+direct_gap_qsgw_eV = 3.20    # QSGW recovers most of the gap
+valence_bandwidth_eV = 5.30
+ref = "Shishkin & Kresse, PRB 75, 235102 (2007); Shih, Yeh, Wei, PRL 105, 146401 (2010); van Schilfgaarde et al. PRL 96, 226402 (2006) for QSGW"
+
+[ref.hse06]
+# The famous ZnO HSE failure: even with 25% short-range exchange the gap is ~1 eV short
+direct_gap_eV     = 2.49     # Paier-Marsman 2006 JCP 124, 154709 (HSE06)
+HSE03_direct_eV   = 2.11     # Fuchs et al. 2007 Table IV
+valence_bandwidth_eV       = 6.8   # bare HSE upper-sp + Zn-3d complex (Skone-Govoni-Galli 2014 PRB 89, 195112 Table VII)
+upper_sp_VBW_eV            = 5.1   # estimated from PBE upper sp VBW + small HSE shift; literature mostly reports the d-inclusive value
+note = "Largest residual gap error of HSE (~1 eV short of expt 3.44 eV). VBW reporting is convention-dependent: Skone 2014 quotes 6.8 eV (sp+Zn3d complex), but the upper sp valence (the ARPES dispersing band) is ~5 eV. Reaching the experimental gap here would be a result of independent significance for the EFT extension."
+ref  = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Paier et al., JCP 124, 154709 (2006); Fuchs et al., PRB 76, 115109 (2007); Skone-Govoni-Galli 2014 PRB 89, 195112"
+
+[ref.pbe0]
+direct_gap_eV = 3.21         # Marsman 2008 — slightly under expt 3.44
+ref = "Heyd-Peralta-Scuseria-Martin, JCP 123, 174101 (2005); Marsman et al., JPCM 20, 064201 (2008)"
+
+[targets]
+gap_tolerance_eV  = 0.50
+vbw_tolerance_eV  = 0.8
+must_open_gap     = true
+must_keep_vbw     = true
+notes             = "Hardest test in benchmark. Even GW with d-electrons in valence undershoots; reaching 3.0+ eV here would be a first-principles result of real significance."
