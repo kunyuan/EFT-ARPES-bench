@@ -1,5 +1,8 @@
 # EFT-ARPES-bench
 
+[![CI](https://github.com/kunyuan/EFT-ARPES-bench/actions/workflows/CI.yml/badge.svg)](https://github.com/kunyuan/EFT-ARPES-bench/actions/workflows/CI.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A reference benchmark database — and a tiny Julia harness around it — for
 testing electronic-structure methods on the *band gap problem* and on
 *ARPES valence bandwidths* simultaneously.
